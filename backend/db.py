@@ -12,9 +12,17 @@ import psycopg
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
-# Reads .env without overriding variables already set in the environment
-# (the tests rely on that to point the app at a throwaway database).
-load_dotenv()
+# Settings come from .env, or from the file named by ENV_FILE (for example
+# ENV_FILE=.env.dev to point the backend at a development project).
+#
+# - With ENV_FILE set, that file WINS over variables already set in the
+#   terminal: naming a file explicitly must mean what it says, so a leftover
+#   SUPABASE_URL in the shell can't silently mix projects.
+#   (A variable the file does not define is left as it is.)
+# - Without ENV_FILE, .env does NOT override the environment. The tests rely
+#   on that to point the app at a throwaway database.
+_env_file = os.environ.get("ENV_FILE") or None
+load_dotenv(_env_file, override=_env_file is not None)
 
 
 def get_conn() -> Iterator[psycopg.Connection]:
