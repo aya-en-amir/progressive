@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { mondayOf } from './chartData.js'
 import AllWeeks from './AllWeeks.jsx'
 import EntrySlip from './EntrySlip.jsx'
 import Login from './Login.jsx'
@@ -12,18 +13,19 @@ import { missingSettings, supabase } from './supabase.js'
 function Home({ session }) {
   const [refresh, setRefresh] = useState(0) // bumped after a save so the views reload
   const [tab, setTab] = useState('dashboard')
+  const weekLabel = mondayOf(new Date()).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <main className="page">
       <OverduePrompt onChanged={() => setRefresh((n) => n + 1)} />
-      <header>
-        <h1>Goals tracker</h1>
+      <header className="masthead">
+        <h1>progressive</h1>
         <p>
-          Signed in as {session.user.email}{' '}
+          Week of {weekLabel} · Signed in as {session.user.email}{' '}
           <button onClick={() => supabase.auth.signOut()}>Sign out</button>
         </p>
       </header>
       <nav className="tabs" aria-label="Pages">
-        {[['dashboard', 'Dashboard'], ['weeks', 'All weeks']].map(([key, label]) => (
+        {[['dashboard', 'Overview'], ['weeks', 'Archive']].map(([key, label]) => (
           <button
             key={key}
             type="button"
@@ -66,7 +68,7 @@ export default function App() {
   if (missingSettings.length > 0) {
     return (
       <main className="card">
-        <h1>Goals tracker</h1>
+        <h1>progressive</h1>
         <p role="alert" className="error">
           Missing settings: {missingSettings.join(', ')}. Add them to frontend/.env.local and
           restart the dev server.

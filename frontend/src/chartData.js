@@ -3,13 +3,13 @@
 // time ranges are all worked out here.
 
 export const RANGES = [
-  { key: '3m', label: '3 months', months: 3 },
-  { key: '6m', label: '6 months', months: 6 },
-  { key: '1y', label: '1 year', months: 12 },
-  { key: '2y', label: '2 years', months: 24 },
-  { key: '3y', label: '3 years', months: 36 },
-  { key: '5y', label: '5 years', months: 60 },
-  { key: 'all', label: 'All time', months: null },
+  { key: '3m', label: '3 months', short: '3M', months: 3 },
+  { key: '6m', label: '6 months', short: '6M', months: 6 },
+  { key: '1y', label: '1 year', short: '1Y', months: 12 },
+  { key: '2y', label: '2 years', short: '2Y', months: 24 },
+  { key: '3y', label: '3 years', short: '3Y', months: 36 },
+  { key: '5y', label: '5 years', short: '5Y', months: 60 },
+  { key: 'all', label: 'All time', short: 'All', months: null },
 ]
 export const DEFAULT_RANGE = '3m'
 

@@ -89,11 +89,23 @@ export default function BinaryHabitView({ today = new Date(), refreshKey = 0 }) 
     () => latestWeek(series, shown.map((g) => g.id)),
     [shown, series],
   )
+  const onTarget = shown.filter((g) => {
+    const week = (series?.[g.id]?.weeks ?? []).find((w) => w.week_start === weekStart)
+    return week && hitsTarget(week, g.target_days_per_week)
+  }).length
   const loading = !error && goals === null
 
   return (
     <section aria-labelledby="binary-heading">
-      <h2 id="binary-heading">Daily habits</h2>
+      <div className="section-head">
+        <h2 id="binary-heading">Habits</h2>
+        {!error && shown.length > 0 && weekStart && (
+          <p className="figure" role="img" aria-label={`${onTarget} of ${shown.length} habits on target`}>
+            <span className="figure-number">{onTarget}<small>/{shown.length}</small></span>
+            <span className="figure-label">on target</span>
+          </p>
+        )}
+      </div>
       <div className="controls">
         <label className="checkbox">
           <input type="checkbox" checked={showPaused} onChange={(e) => setShowPaused(e.target.checked)} />

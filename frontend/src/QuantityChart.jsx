@@ -8,6 +8,7 @@ import {
   YAxis,
 } from 'recharts'
 import { api } from './api.js'
+import RangeSelect from './RangeSelect.jsx'
 import {
   buildChart,
   DEFAULT_RANGE,
@@ -116,28 +117,21 @@ export default function QuantityChart({ today = new Date(), refreshKey = 0 }) {
     [goals, series, rangeKey, showPaused, showCompleted, todayKey],
   )
 
+  // One axis label per month (the first week of each), not one per week.
+  const monthTicks = chart.rows
+    .filter((row, i) => i === 0 || new Date(row.t).getMonth() !== new Date(chart.rows[i - 1].t).getMonth())
+    .map((row) => row.t)
+
   const quantityGoals = (goals ?? []).filter((g) => g.type === 'quantity_habit')
   const hiddenCount = quantityGoals.filter((g) => g.status !== 'active').length
   const loading = !error && (goals === null || series === null)
 
   return (
     <section aria-labelledby="quantity-heading">
-      <h2 id="quantity-heading">Quantity goals</h2>
+      <h2 id="quantity-heading">Progress</h2>
 
       <div className="controls">
-        <div role="group" aria-label="Time range" className="range-buttons">
-          {RANGES.map((range) => (
-            <button
-              key={range.key}
-              type="button"
-              aria-pressed={range.key === rangeKey}
-              className={range.key === rangeKey ? 'selected' : ''}
-              onClick={() => setRangeKey(range.key)}
-            >
-              {range.label}
-            </button>
-          ))}
-        </div>
+        <RangeSelect value={rangeKey} onChange={setRangeKey} />
         <label className="checkbox">
           <input
             type="checkbox"
@@ -188,12 +182,13 @@ export default function QuantityChart({ today = new Date(), refreshKey = 0 }) {
             >
               <ResponsiveContainer width="100%" height={360}>
                 <LineChart data={chart.rows} margin={{ top: 10, right: 20, bottom: 5, left: 10 }}>
-                  <CartesianGrid stroke="var(--border)" vertical={false} />
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="2 4" vertical={false} />
                   <XAxis
                     dataKey="t"
                     type="number"
                     scale="time"
                     domain={['dataMin', 'dataMax']}
+                    ticks={monthTicks}
                     tickFormatter={(ms) =>
                       new Date(ms).toLocaleDateString(undefined, { month: 'short', year: '2-digit' })
                     }
@@ -208,7 +203,7 @@ export default function QuantityChart({ today = new Date(), refreshKey = 0 }) {
                       dataKey={line.dataKey}
                       name={line.name}
                       stroke={bandColor(line.band)}
-                      strokeWidth={2}
+                      strokeWidth={1.6}
                       strokeDasharray={line.lineStyle}
                       dot={(props) => (
                         <HoverDot key={props.index} {...props} line={line} onHover={setHover} />

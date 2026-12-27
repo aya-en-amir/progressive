@@ -194,7 +194,7 @@ export default function AllWeeks({ today = new Date(), refreshKey = 0, onSaved }
   const loading = !error && goals === null
   return (
     <section aria-labelledby="allweeks-heading">
-      <h2 id="allweeks-heading">All weeks</h2>
+      <h2 id="allweeks-heading">Archive</h2>
       <div className="controls">
         <label className="checkbox">
           <input type="checkbox" checked={showPaused} onChange={(e) => setShowPaused(e.target.checked)} />

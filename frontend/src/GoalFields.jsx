@@ -12,7 +12,7 @@ export default function GoalFields({ goal, form, update: change }) {
         <>
           <div className="day-boxes">
             {DAYS.map((day, i) => (
-              <label key={day}>
+              <label key={day} className="day">
                 <input
                   type="checkbox"
                   aria-label={`${goal.name} ${day}`}
@@ -24,7 +24,7 @@ export default function GoalFields({ goal, form, update: change }) {
                     })
                   }
                 />
-                {day}
+                <span aria-hidden="true">{day}</span>
               </label>
             ))}
           </div>
@@ -47,7 +47,7 @@ export default function GoalFields({ goal, form, update: change }) {
       )}
       {type === 'quantity_habit' && (
         <>
-          <label>
+          <label className="qty">
             <input
               type="text"
               inputMode="decimal"

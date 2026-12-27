@@ -20,7 +20,7 @@ export default function Login() {
 
   return (
     <main className="card">
-      <h1>Goals tracker</h1>
+      <h1>progressive</h1>
       <form onSubmit={handleSubmit}>
         <label>
           Email

@@ -96,7 +96,7 @@ describe('MilestoneGrid', () => {
     const user = userEvent.setup()
     await screen.findByText(/Run a 5k/)
     expect(api).toHaveBeenCalledWith(expect.stringContaining('from=2026-09-27'))
-    await user.click(within(screen.getByRole('group', { name: 'Milestone time range' })).getByText('1 year'))
+    await user.click(within(screen.getByRole('group', { name: 'Milestone time range' })).getByRole('button', { name: '1 year' }))
     await screen.findByText(/Run a 5k/)
     expect(api).toHaveBeenCalledWith(expect.stringContaining('from=2025-12-27'))
   })

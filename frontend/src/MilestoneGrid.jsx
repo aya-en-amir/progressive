@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
+import RangeSelect from './RangeSelect.jsx'
 import {
   bandFor,
   BANDS,
@@ -88,19 +89,7 @@ export default function MilestoneGrid({ today = new Date(), refreshKey = 0 }) {
     <section aria-labelledby="milestone-heading">
       <h2 id="milestone-heading">Milestones</h2>
       <div className="controls">
-        <div role="group" aria-label="Milestone time range" className="range-buttons">
-          {RANGES.map((range) => (
-            <button
-              key={range.key}
-              type="button"
-              aria-pressed={range.key === rangeKey}
-              className={range.key === rangeKey ? 'selected' : ''}
-              onClick={() => setRangeKey(range.key)}
-            >
-              {range.label}
-            </button>
-          ))}
-        </div>
+        <RangeSelect value={rangeKey} onChange={setRangeKey} label="Milestone time range" />
         <label className="checkbox">
           <input type="checkbox" checked={showPaused} onChange={(e) => setShowPaused(e.target.checked)} />
           Show paused milestones

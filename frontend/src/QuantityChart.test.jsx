@@ -58,8 +58,9 @@ describe('requests', () => {
   it('offers every time range', async () => {
     render(<QuantityChart today={TODAY} />)
     const group = await screen.findByRole('group', { name: 'Time range' })
-    const labels = within(group).getAllByRole('button').map((b) => b.textContent)
-    expect(labels).toEqual(['3 months', '6 months', '1 year', '2 years', '3 years', '5 years', 'All time'])
+    const buttons = within(group).getAllByRole('button')
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['3 months', '6 months', '1 year', '2 years', '3 years', '5 years', 'All time'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['3M', '6M', '1Y', '2Y', '3Y', '5Y', 'All']) // what is shown
   })
 
   it('choosing a range asks for that range', async () => {

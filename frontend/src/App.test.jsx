@@ -65,7 +65,7 @@ describe('login gate', () => {
   it('shows the chart section and who is signed in when signed in', async () => {
     signedIn(true)
     render(<App />)
-    expect(await screen.findByRole('heading', { name: 'Quantity goals' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Progress' })).toBeInTheDocument()
     expect(screen.getByText(/owner@example.com/)).toBeInTheDocument()
     expect(await screen.findByText(/No quantity goals yet/)).toBeInTheDocument() // GOALS has none
   })
@@ -102,7 +102,7 @@ describe('signing in and out', () => {
       email: 'owner@example.com',
       password: 'hunter2',
     })
-    expect(await screen.findByRole('heading', { name: 'Quantity goals' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Progress' })).toBeInTheDocument()
   })
 
   it('shows the sign-in error and stays on the login page', async () => {
