@@ -2,6 +2,7 @@ fastapi
 uvicorn
 psycopg[binary]
 python-dotenv
+pyjwt[crypto]
 
 # development / tests
 pytest
