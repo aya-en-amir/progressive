@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from './api.js'
 import { parseISODate, toISODate, mondayOf, yearsLabel } from './chartData.js'
-import { emptyForm, formFromRecord, payloadFromForm, sameRecord } from './slip.js'
+import GoalFields from './GoalFields.jsx'
+import { formFromRecord, payloadFromForm, sameRecord } from './slip.js'
 
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const GROUPS = [
   { type: 'binary_habit', title: 'Daily habits' },
   { type: 'quantity_habit', title: 'Quantity goals' },
@@ -149,90 +149,11 @@ export default function EntrySlip({ today = new Date(), onSaved }) {
                         {result?.state === 'saved' && <span className="saved"> ✓ Saved</span>}
                         {!result && changed(goal) && <span className="edited"> · edited</span>}
                       </div>
-                      {type === 'binary_habit' && (
-                        <>
-                          <div className="day-boxes">
-                            {DAYS.map((day, i) => (
-                              <label key={day}>
-                                <input
-                                  type="checkbox"
-                                  aria-label={`${goal.name} ${day}`}
-                                  checked={form.days[i]}
-                                  onChange={(e) =>
-                                    update(goal, {
-                                      recorded: true,
-                                      days: form.days.map((d, j) => (j === i ? e.target.checked : d)),
-                                    })
-                                  }
-                                />
-                                {day}
-                              </label>
-                            ))}
-                          </div>
-                          <input
-                            type="text"
-                            aria-label={`${goal.name} note`}
-                            placeholder="Note"
-                            value={form.note}
-                            onChange={(e) => update(goal, { note: e.target.value })}
-                          />
-                          <button
-                            type="button"
-                            className="clear"
-                            aria-label={`Clear ${goal.name}`}
-                            onClick={() => update(goal, emptyForm(type))}
-                          >
-                            Clear
-                          </button>
-                        </>
-                      )}
-                      {type === 'quantity_habit' && (
-                        <>
-                          <label>
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              aria-label={`${goal.name} weekly average`}
-                              value={form.value}
-                              onChange={(e) => update(goal, { value: e.target.value })}
-                            />{' '}
-                            {goal.unit}
-                          </label>
-                          <input
-                            type="text"
-                            aria-label={`${goal.name} note`}
-                            placeholder="Note"
-                            value={form.note}
-                            onChange={(e) => update(goal, { note: e.target.value })}
-                          />
-                        </>
-                      )}
-                      {type === 'milestone' && (
-                        <>
-                          <select
-                            aria-label={`${goal.name} status`}
-                            value={form.status}
-                            onChange={(e) => update(goal, { status: e.target.value })}
-                          >
-                            <option value="">No record</option>
-                            <option value="progress">Progress</option>
-                            <option value="no_progress">No progress</option>
-                            <option value="blocked">Blocked</option>
-                          </select>
-                          <textarea
-                            aria-label={`${goal.name} description`}
-                            placeholder="What happened"
-                            value={form.description}
-                            onChange={(e) => update(goal, { description: e.target.value })}
-                          />
-                          <textarea
-                            aria-label={`${goal.name} next steps`}
-                            placeholder="Next steps"
-                            value={form.next_steps}
-                            onChange={(e) => update(goal, { next_steps: e.target.value })}
-                          />
-                        </>
-                      )}
+                      <GoalFields
+                        goal={goal}
+                        form={form}
+                        update={(patch) => update(goal, patch)}
+                      />
                       {result?.state === 'failed' && (
                         <p role="alert" className="error">{result.message}</p>
                       )}
