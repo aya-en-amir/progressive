@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import EntrySlip from './EntrySlip.jsx'
 import Login from './Login.jsx'
 import BinaryHabitView from './BinaryHabitView.jsx'
 import MilestoneGrid from './MilestoneGrid.jsx'
@@ -7,6 +8,7 @@ import { missingSettings, supabase } from './supabase.js'
 
 // The signed-in screen. More charts and the entry slip are added here later.
 function Home({ session }) {
+  const [refresh, setRefresh] = useState(0) // bumped after a save so the views reload
   return (
     <main className="page">
       <header>
@@ -16,9 +18,14 @@ function Home({ session }) {
           <button onClick={() => supabase.auth.signOut()}>Sign out</button>
         </p>
       </header>
-      <QuantityChart />
-      <BinaryHabitView />
-      <MilestoneGrid />
+      <div className="layout">
+        <div className="views">
+          <QuantityChart refreshKey={refresh} />
+          <BinaryHabitView refreshKey={refresh} />
+          <MilestoneGrid refreshKey={refresh} />
+        </div>
+        <EntrySlip onSaved={() => setRefresh((n) => n + 1)} />
+      </div>
     </main>
   )
 }

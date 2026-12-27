@@ -60,7 +60,7 @@ function Swatch({ line }) {
   )
 }
 
-export default function QuantityChart({ today = new Date() }) {
+export default function QuantityChart({ today = new Date(), refreshKey = 0 }) {
   const [rangeKey, setRangeKey] = useState(DEFAULT_RANGE)
   const [showPaused, setShowPaused] = useState(false)
   const [showCompleted, setShowCompleted] = useState(false)
@@ -78,7 +78,7 @@ export default function QuantityChart({ today = new Date() }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [refreshKey])
 
   // Records load for ALL quantity goals (so toggling paused/completed needs no
   // new request) whenever the time range changes.
@@ -105,7 +105,7 @@ export default function QuantityChart({ today = new Date() }) {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quantityIds, rangeKey, todayKey])
+  }, [quantityIds, rangeKey, todayKey, refreshKey])
 
   const chart = useMemo(
     () =>

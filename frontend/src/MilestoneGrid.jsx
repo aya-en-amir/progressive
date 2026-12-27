@@ -16,7 +16,7 @@ import {
 const dateLabel = (week) =>
   parseISODate(week).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
-export default function MilestoneGrid({ today = new Date() }) {
+export default function MilestoneGrid({ today = new Date(), refreshKey = 0 }) {
   const [rangeKey, setRangeKey] = useState(DEFAULT_RANGE)
   const [showPaused, setShowPaused] = useState(false)
   const [showCompleted, setShowCompleted] = useState(false)
@@ -51,7 +51,7 @@ export default function MilestoneGrid({ today = new Date() }) {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rangeKey, todayKey])
+  }, [rangeKey, todayKey, refreshKey])
 
   const shown = useMemo(
     () =>

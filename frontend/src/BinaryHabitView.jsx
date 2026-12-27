@@ -43,7 +43,7 @@ export function HabitRow({ goal, week, weeks, band }) {
   )
 }
 
-export default function BinaryHabitView({ today = new Date() }) {
+export default function BinaryHabitView({ today = new Date(), refreshKey = 0 }) {
   const [goals, setGoals] = useState(null)
   const [series, setSeries] = useState(null)
   const [showPaused, setShowPaused] = useState(false)
@@ -72,7 +72,7 @@ export default function BinaryHabitView({ today = new Date() }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [refreshKey])
 
   // Records load for every binary goal once; the toggles only filter.
   const shown = useMemo(
