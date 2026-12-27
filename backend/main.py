@@ -16,6 +16,7 @@ from contextlib import asynccontextmanager
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 
 from .auth import missing_settings, require_owner
@@ -47,6 +48,26 @@ app = FastAPI(
 )
 app.include_router(entries_router)
 app.include_router(charts_router)
+
+# CORS: lets the React app (a different address) call this API from the browser.
+# Only the exact addresses listed are allowed, never "*". The token travels in
+# the Authorization header, not a cookie, so credentials stay off. The browser's
+# automatic "preflight" check is answered here, before the login check runs.
+# CORS_ORIGINS: comma-separated frontend addresses; the default is Vite's dev server.
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_methods=["GET", "POST", "PATCH"],
+    allow_headers=["Authorization", "Content-Type"],
+    allow_credentials=False,
+)
 
 GOAL_COLUMNS = (
     "id, name, type, status, start_year, end_year, target_days_per_week, "
