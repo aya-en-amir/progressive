@@ -149,7 +149,8 @@ def save_week(
         goal_types = {
             row["id"]: row["type"]
             for row in conn.execute(
-                "select id, type from goals where id = any(%s::bigint[])",
+                "select id, type from goals "
+                "where id = any(%s::bigint[]) and deleted_at is null",
                 (list(body.goals),),
             ).fetchall()
         }

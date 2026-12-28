@@ -64,7 +64,7 @@ CORS_ORIGINS = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
-    allow_methods=["GET", "POST", "PATCH"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
     allow_credentials=False,
 )
@@ -77,8 +77,10 @@ GOAL_COLUMNS = (
 
 @app.get("/goals", response_model=list[Goal])
 def list_goals(conn: psycopg.Connection = Depends(get_conn)):
-    """All goals, oldest first. The frontend filters by status."""
-    return conn.execute(f"select {GOAL_COLUMNS} from goals order by id").fetchall()
+    """All goals except deleted ones, oldest first. The frontend filters by status."""
+    return conn.execute(
+        f"select {GOAL_COLUMNS} from goals where deleted_at is null order by id"
+    ).fetchall()
 
 
 @app.post("/goals", response_model=Goal, status_code=201)
@@ -104,7 +106,8 @@ def update_goal(
     """Change only the fields sent. Also used to set status or a new deadline."""
     # Lock the row so two edits to the same goal can't interleave.
     current = conn.execute(
-        f"select {GOAL_COLUMNS} from goals where id = %s for update", (goal_id,)
+        f"select {GOAL_COLUMNS} from goals where id = %s and deleted_at is null for update",
+        (goal_id,),
     ).fetchone()
     if current is None:
         raise HTTPException(status_code=404, detail="Goal not found")
@@ -138,3 +141,16 @@ def update_goal(
     ).fetchone()
     conn.commit()
     return row
+
+
+@app.delete("/goals/{goal_id}", status_code=204)
+def delete_goal(goal_id: int, conn: psycopg.Connection = Depends(get_conn)):
+    """Hide a goal everywhere. Nothing is erased: the goal and all its records
+    stay in the database (deleted_at is set), so history is never lost."""
+    row = conn.execute(
+        "update goals set deleted_at = now() where id = %s and deleted_at is null returning id",
+        (goal_id,),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Goal not found")
+    conn.commit()

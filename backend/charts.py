@@ -59,11 +59,12 @@ def chart_data(
         raise HTTPException(status_code=422, detail="'from' must not be after 'to'")
 
     if goals is None:
-        goal_rows = conn.execute("select id, type from goals order by id").fetchall()
+        goal_rows = conn.execute("select id, type from goals where deleted_at is null order by id").fetchall()
         series = {row["id"]: GoalSeries(type=row["type"]) for row in goal_rows}
     else:
         goal_rows = conn.execute(
-            "select id, type from goals where id = any(%s::bigint[])", (goals,)
+            "select id, type from goals "
+            "where id = any(%s::bigint[]) and deleted_at is null", (goals,)
         ).fetchall()
         types = {row["id"]: row["type"] for row in goal_rows}
         # Unknown ids come back empty instead of failing the whole request.

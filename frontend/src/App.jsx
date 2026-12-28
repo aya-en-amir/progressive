@@ -4,6 +4,7 @@ import AllWeeks from './AllWeeks.jsx'
 import EntrySlip from './EntrySlip.jsx'
 import Login from './Login.jsx'
 import BinaryHabitView from './BinaryHabitView.jsx'
+import GoalsPanel from './GoalsPanel.jsx'
 import MilestoneGrid from './MilestoneGrid.jsx'
 import OverduePrompt from './OverduePrompt.jsx'
 import QuantityChart from './QuantityChart.jsx'
@@ -44,6 +45,7 @@ function Home({ session }) {
           <QuantityChart refreshKey={refresh} />
           <BinaryHabitView refreshKey={refresh} />
           <MilestoneGrid refreshKey={refresh} />
+          <GoalsPanel refreshKey={refresh} onChanged={() => setRefresh((n) => n + 1)} />
         </div>
         <EntrySlip onSaved={() => setRefresh((n) => n + 1)} />
       </div>

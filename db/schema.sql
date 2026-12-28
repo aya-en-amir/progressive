@@ -26,6 +26,11 @@ create table goals (
 
     created_at           timestamptz not null default now(),
 
+    -- "Deleting" a goal in the app only sets this. The goal and its records stay
+    -- in the database; every route treats a goal with this set as not there.
+    -- To bring one back, set it to null again.
+    deleted_at           timestamptz,
+
     constraint year_range_valid check (end_year >= start_year),
 
     -- Each type carries exactly the target fields it uses.

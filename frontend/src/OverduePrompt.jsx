@@ -1,16 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
-
-// The backend explains a rejected change as JSON text; show just the messages.
-function friendly(error) {
-  try {
-    const items = JSON.parse(error.message)
-    if (Array.isArray(items)) return items.map((i) => i.msg).join('; ')
-  } catch {
-    /* not JSON: use as is */
-  }
-  return error.message
-}
+import { friendly } from './errors.js'
 
 function Row({ goal, year, onChange, onSkip }) {
   const [newYear, setNewYear] = useState('')

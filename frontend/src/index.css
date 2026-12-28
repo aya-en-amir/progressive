@@ -136,10 +136,10 @@ form { display: grid; gap: 1rem; }
 /* --- controls -------------------------------------------------------------- */
 
 .controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.75rem; align-items: center; margin-bottom: 1.25rem; }
-.range-select { display: inline-flex; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
-.range-select button { border: 0; border-right: 1px solid var(--border); border-radius: 0; padding: 0.22rem 0.8rem; color: var(--muted); font-size: 0.76rem; letter-spacing: 0.06em; }
-.range-select button:last-child { border-right: 0; }
-.range-select button.selected { color: var(--accent); background: var(--accent-tint); font-weight: 600; }
+.range-select, .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+.range-select button, .segmented button { border: 0; border-right: 1px solid var(--border); border-radius: 0; padding: 0.22rem 0.8rem; color: var(--muted); font-size: 0.76rem; letter-spacing: 0.06em; }
+.range-select button:last-child, .segmented button:last-child { border-right: 0; }
+.range-select button.selected, .segmented button.selected { color: var(--accent); background: var(--accent-tint); font-weight: 600; }
 .checkbox { display: flex; gap: 0.45rem; align-items: center; color: var(--text); font-size: 0.82rem; }
 .pager { display: inline-flex; gap: 0.75rem; align-items: center; margin-left: auto; color: var(--muted); font-size: 0.82rem; }
 
@@ -264,6 +264,31 @@ label.qty input { width: 5.2rem; text-align: right; font-size: 1rem; }
 .slip .clear { justify-self: start; font-size: 0.7rem; padding: 0.05rem 0.5rem; color: var(--muted); border-color: var(--border); }
 .general-notes { display: grid; gap: 0.25rem; margin: 0.9rem 0; }
 .slip button[type='submit'] { width: 100%; padding: 0.55rem; font-family: var(--display); font-size: 1.2rem; font-weight: 600; }
+
+/* --- goals panel ----------------------------------------------------------- */
+
+.section-head .add-goal { margin-bottom: 0.6rem; }
+.goal-form { background: var(--card); border: 1px solid var(--border); padding: 1.2rem 1.3rem; margin-bottom: 1.5rem; gap: 1.1rem; }
+.segmented { justify-self: start; }
+.segmented button { padding: 0.35rem 1rem; font-size: 0.82rem; letter-spacing: 0.02em; }
+.goal-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.9rem 1.4rem; }
+.goal-fields .wide { grid-column: 1 / -1; }
+.goal-fields input { font-size: 1rem; width: 100%; box-sizing: border-box; }
+.goal-form-buttons { display: flex; gap: 0.6rem; }
+.goal-group { margin-top: 1.4rem; }
+.goal-group h3 { font-size: 0.68rem; font-style: normal; letter-spacing: 0.16em; text-transform: uppercase; font-family: var(--text-font); margin-bottom: 0.3rem; }
+.goal-list { list-style: none; margin: 0; padding: 0; }
+.goal-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1.5rem; padding: 0.65rem 0; border-top: 1px solid var(--border); }
+.goal-item:last-child { border-bottom: 1px solid var(--border); }
+.goal-item-name { font-family: var(--display); font-size: 1.3rem; }
+.goal-item .error { flex-basis: 100%; margin: 0; }
+.goal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; font-size: 0.85rem; }
+.goal-actions span { color: var(--muted); font-style: italic; margin-right: 0.4rem; }
+.goal-actions button { padding: 0.15rem 0.7rem; font-size: 0.76rem; }
+.goal-actions .danger { color: var(--error); border-color: var(--error); }
+.goal-actions .danger:hover:not(:disabled) { background: var(--error); color: var(--bg); }
+.status-chip { margin-left: 0.7rem; padding: 0.05rem 0.5rem; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--border); color: var(--muted); }
+.status-chip.active { color: var(--accent); border-color: var(--accent); }
 
 /* --- overdue prompt ---------------------------------------------------------- */
 

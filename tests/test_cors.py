@@ -28,12 +28,12 @@ def test_preflight_from_the_frontend_is_allowed_without_a_token(anon_client):
     assert "authorization" in response.headers["access-control-allow-headers"].lower()
 
 
-@pytest.mark.parametrize("method", ["GET", "POST", "PATCH"])
+@pytest.mark.parametrize("method", ["GET", "POST", "PATCH", "DELETE"])
 def test_the_methods_the_app_uses_are_allowed(anon_client, method):
     assert preflight(anon_client, FRONTEND, method).status_code == 200
 
 
-@pytest.mark.parametrize("method", ["PUT", "DELETE"])
+@pytest.mark.parametrize("method", ["PUT"])
 def test_other_methods_are_not_allowed(anon_client, method):
     assert preflight(anon_client, FRONTEND, method).status_code == 400
 
