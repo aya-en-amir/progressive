@@ -1,16 +1,12 @@
 // Every call to the backend goes through here, so the login token is always
 // attached and the 401 / 403 rules live in one place.
+import { ApiError } from './apiError.js'
+import { demoRequest, isDemo } from './demo.js'
 import { supabase } from './supabase.js'
 
-const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+export { ApiError }
 
-export class ApiError extends Error {
-  constructor(status, message) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status // 0 means the server could not be reached
-  }
-}
+const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
 function describe(detail) {
   if (typeof detail === 'string') return detail
@@ -19,6 +15,9 @@ function describe(detail) {
 }
 
 export async function api(path, { method = 'GET', body } = {}) {
+  // Preview mode: answered in the browser from sample data; no network, no login.
+  if (isDemo()) return demoRequest(path, { method, body })
+
   const { data } = await supabase.auth.getSession()
   const token = data?.session?.access_token
 
@@ -56,5 +55,6 @@ export async function api(path, { method = 'GET', body } = {}) {
     }
     throw new ApiError(response.status, describe(detail))
   }
+  if (response.status === 204) return null // nothing to read (e.g. a delete)
   return response.json()
 }

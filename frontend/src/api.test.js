@@ -4,6 +4,7 @@ const auth = vi.hoisted(() => ({ getSession: vi.fn(), signOut: vi.fn() }))
 vi.mock('./supabase.js', () => ({ supabase: { auth } }))
 
 import { api, ApiError } from './api.js'
+import { startDemo, stopDemo } from './demo.js'
 
 function reply(status, body) {
   return { status, ok: status >= 200 && status < 300, json: async () => body }
@@ -17,6 +18,25 @@ beforeEach(() => {
 })
 
 describe('api()', () => {
+  it('a 204 (delete) answer returns null instead of failing to read JSON', async () => {
+    fetch.mockResolvedValue({ status: 204, ok: true, json: async () => { throw new SyntaxError('no body') } })
+    await expect(api('/goals/1', { method: 'DELETE' })).resolves.toBeNull()
+  })
+
+  it('in preview mode it answers from sample data: no network, no login', async () => {
+    startDemo(new Date(2026, 11, 28))
+    try {
+      const goals = await api('/goals')
+      expect(goals.length).toBeGreaterThan(5)
+      expect(fetch).not.toHaveBeenCalled()
+      expect(auth.getSession).not.toHaveBeenCalled()
+    } finally {
+      stopDemo()
+    }
+    await api('/goals') // back to the real thing
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
   it('sends the login token as a Bearer header and returns the JSON', async () => {
     const result = await api('/goals')
     expect(result).toEqual([{ id: 1 }])

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { mondayOf } from './chartData.js'
+import { startDemo, stopDemo } from './demo.js'
 import AllWeeks from './AllWeeks.jsx'
 import EntrySlip from './EntrySlip.jsx'
 import Login from './Login.jsx'
@@ -11,18 +12,27 @@ import QuantityChart from './QuantityChart.jsx'
 import { missingSettings, supabase } from './supabase.js'
 
 // The signed-in screen. More charts and the entry slip are added here later.
-function Home({ session }) {
+function Home({ session, preview = false, onExit }) {
   const [refresh, setRefresh] = useState(0) // bumped after a save so the views reload
   const [tab, setTab] = useState('dashboard')
   const weekLabel = mondayOf(new Date()).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <main className="page">
+      {preview && (
+        <p className="preview-banner" role="status">
+          Preview
+        </p>
+      )}
       <OverduePrompt onChanged={() => setRefresh((n) => n + 1)} />
       <header className="masthead">
         <h1>progressive</h1>
         <p>
-          Week of {weekLabel} · Signed in as {session.user.email}{' '}
-          <button onClick={() => supabase.auth.signOut()}>Sign out</button>
+          Week of {weekLabel} · {preview ? 'Preview' : `Signed in as ${session.user.email}`}{' '}
+          {preview ? (
+            <button onClick={onExit}>Exit preview</button>
+          ) : (
+            <button onClick={() => supabase.auth.signOut()}>Sign out</button>
+          )}
         </p>
       </header>
       <nav className="tabs" aria-label="Pages">
@@ -57,6 +67,7 @@ function Home({ session }) {
 export default function App() {
   // undefined = still checking, null = signed out, object = signed in
   const [session, setSession] = useState(undefined)
+  const [preview, setPreview] = useState(false)
 
   useEffect(() => {
     if (!supabase) return
@@ -79,6 +90,27 @@ export default function App() {
     )
   }
   if (session === undefined) return <main className="card"><p>Loading…</p></main>
-  if (session === null) return <Login />
+  if (preview) {
+    return (
+      <Home
+        session={{ user: { email: 'preview' } }}
+        preview
+        onExit={() => {
+          setPreview(false)
+          stopDemo()
+        }}
+      />
+    )
+  }
+  if (session === null) {
+    return (
+      <Login
+        onPreview={() => {
+          startDemo() // fresh sample data, answered in the browser
+          setPreview(true)
+        }}
+      />
+    )
+  }
   return <Home session={session} />
 }

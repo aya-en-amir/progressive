@@ -152,3 +152,48 @@ describe('what the backend can answer', () => {
     await waitFor(() => expect(screen.getAllByRole('alert')[0]).toHaveTextContent(/backend running/i))
   })
 })
+
+describe('preview mode', () => {
+  it('offers a preview on the login page, and runs it with no network and no login', async () => {
+    signedIn(false)
+    render(<App />)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Preview' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(/Nothing is saved/)
+    expect(await screen.findByRole('heading', { name: 'Progress' })).toBeInTheDocument()
+    expect(await screen.findByText('Gym', { selector: '.habit-name' })).toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
+    expect(mock.auth.signOut).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument()
+  })
+
+  it('Exit preview returns to the login page, and the real app is untouched', async () => {
+    signedIn(false)
+    render(<App />)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Preview' }))
+    await user.click(await screen.findByRole('button', { name: 'Exit preview' }))
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('edits in preview work but never reach the network', async () => {
+    signedIn(false)
+    render(<App />)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Preview' }))
+    await user.click(await screen.findByRole('button', { name: 'Not now for Read 30 books' })) // the sample overdue goal
+    const note = await screen.findByLabelText('General notes')
+    await user.type(note, 'testing')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Saved.')).toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('the preview button is not shown to a signed-in owner', async () => {
+    signedIn(true)
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Progress' })
+    expect(screen.queryByRole('button', { name: 'Preview' })).not.toBeInTheDocument()
+  })
+})

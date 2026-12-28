@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from './supabase.js'
 
-export default function Login() {
+export default function Login({ onPreview }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -47,6 +47,12 @@ export default function Login() {
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
+      {onPreview && (
+        <div className="preview-offer">
+          <p>Just looking?</p>
+          <button type="button" onClick={onPreview}>Preview</button>
+        </div>
+      )}
     </main>
   )
 }

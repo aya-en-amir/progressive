@@ -77,6 +77,8 @@ Frontend:
 
 Open http://localhost:5173 and sign in with the account from step 2. The backend allows this address by default.
 
+The login page also has a **Preview** button. It runs the whole app in the browser against sample data, with no backend and no login.
+
 ## Settings reference
 
 | Setting | Goes in | Required | What it is and where to find it | Secret? |
