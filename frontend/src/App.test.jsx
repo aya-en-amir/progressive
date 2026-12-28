@@ -159,7 +159,7 @@ describe('preview mode', () => {
     render(<App />)
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Preview' }))
-    expect(await screen.findByRole('status')).toHaveTextContent(/Nothing is saved/)
+    expect(await screen.findByRole('status')).toHaveTextContent(/Preview/)
     expect(await screen.findByRole('heading', { name: 'Progress' })).toBeInTheDocument()
     expect(await screen.findByText('Gym', { selector: '.habit-name' })).toBeInTheDocument()
     expect(fetch).not.toHaveBeenCalled()

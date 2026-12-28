@@ -155,7 +155,7 @@ function GoalRow({ goal, onChanged }) {
     <li className="goal-item">
       <div className="goal-item-main">
         <span className="goal-item-name">{goal.name}</span> <small>({yearsLabel(goal)})</small>
-        <span className={`status-chip ${goal.status}`}>{goal.status}</span>
+        {goal.status !== 'active' && <span className={`status-chip ${goal.status}`}>{goal.status}</span>}
       </div>
       {confirming ? (
         <div className="goal-actions">
