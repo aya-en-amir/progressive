@@ -36,7 +36,7 @@ describe('MilestoneGrid', () => {
     expect(await screen.findByText(/Run a 5k/)).toBeInTheDocument()
     expect(screen.getByText('Due this year')).toBeInTheDocument()
     expect(screen.getByText('Within 5 years')).toBeInTheDocument()
-    expect(screen.getByText('(2026–2031)')).toBeInTheDocument()
+    expect(screen.getByText('(2031)')).toBeInTheDocument()
     expect(screen.queryByText(/Old plan|Done thing|Gym/)).not.toBeInTheDocument()
   })
 

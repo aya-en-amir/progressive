@@ -23,6 +23,19 @@ beforeEach(() => {
 })
 
 describe('the goal list', () => {
+  it('puts paused and completed goals after active ones within each group', async () => {
+    api.mockImplementation(async () => [
+      g(1, 'Old', 'quantity_habit', 'completed'),
+      g(2, 'Resting', 'quantity_habit', 'paused'),
+      g(3, 'Live', 'quantity_habit', 'active'),
+      g(4, 'Gym', 'binary_habit', 'active'),
+    ])
+    render(<GoalsPanel today={TODAY} />)
+    await screen.findByText('Live')
+    const names = screen.getAllByRole('listitem').map((li) => li.querySelector('.goal-item-name').textContent)
+    expect(names).toEqual(['Gym', 'Live', 'Resting', 'Old'])
+  })
+
   it('lists every goal grouped by type, with status and years', async () => {
     render(<GoalsPanel today={TODAY} />)
     expect(await screen.findByText('Gym')).toBeInTheDocument()
@@ -210,5 +223,43 @@ describe('adding a goal', () => {
     const user = await open()
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('form', { name: 'New goal' })).not.toBeInTheDocument()
+  })
+})
+
+describe('editing a goal', () => {
+  it('opens a form filled with the goal, with no type choice, and PATCHes the new values', async () => {
+    goals = [g(1, 'Gym', 'binary_habit', 'active', { target_days_per_week: 3, target_streak: 8 })]
+    api.mockImplementation(async (path, opts) => (path === '/goals' && !opts ? goals : {}))
+    render(<GoalsPanel today={TODAY} />)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Edit Gym' }))
+    const form = screen.getByRole('form', { name: 'Edit Gym' })
+    expect(within(form).queryByRole('group', { name: 'Goal type' })).not.toBeInTheDocument()
+    expect(within(form).getByLabelText('Name')).toHaveValue('Gym')
+    expect(within(form).getByLabelText('Days per week')).toHaveValue(3)
+    await user.clear(within(form).getByLabelText('End year'))
+    await user.type(within(form).getByLabelText('End year'), '2030')
+    await user.clear(within(form).getByLabelText('Days per week'))
+    await user.type(within(form).getByLabelText('Days per week'), '4')
+    await user.click(within(form).getByRole('button', { name: 'Save changes' }))
+    expect(writes()).toEqual([
+      ['/goals/1', { method: 'PATCH', body: { name: 'Gym', start_year: 2026, end_year: 2030, target_streak: 8, target_days_per_week: 4 } }],
+    ])
+    expect(screen.queryByRole('form', { name: 'Edit Gym' })).not.toBeInTheDocument()
+  })
+
+  it('checks the same rules as adding, and Cancel changes nothing', async () => {
+    goals = [g(2, 'Steps', 'quantity_habit', 'active', { target_value: 8000, unit: 'steps', target_streak: 4 })]
+    api.mockImplementation(async (path, opts) => (path === '/goals' && !opts ? goals : {}))
+    render(<GoalsPanel today={TODAY} />)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Edit Steps' }))
+    const form = screen.getByRole('form', { name: 'Edit Steps' })
+    await user.clear(within(form).getByLabelText('Unit'))
+    await user.click(within(form).getByRole('button', { name: 'Save changes' }))
+    expect(within(form).getByRole('alert')).toHaveTextContent('Add a unit')
+    await user.click(within(form).getByRole('button', { name: 'Cancel' }))
+    expect(writes()).toHaveLength(0)
+    expect(screen.getByText('Steps')).toBeInTheDocument()
   })
 })

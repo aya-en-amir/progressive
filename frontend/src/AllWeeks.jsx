@@ -7,7 +7,7 @@ import {
   mondayOf,
   parseISODate,
   toISODate,
-  yearsLabel,
+  dueLabel,
 } from './chartData.js'
 import GoalFields from './GoalFields.jsx'
 import { emptyForm, formFromRecord, payloadFromForm, sameRecord } from './slip.js'
@@ -240,7 +240,7 @@ export default function AllWeeks({ today = new Date(), refreshKey = 0, onSaved }
                       {goal.name}
                       <small>
                         {' '}
-                        ({yearsLabel(goal)}
+                        ({dueLabel(goal)}
                         {goal.unit ? `, ${goal.unit}` : ''})
                       </small>
                       {goal.status !== 'active' && <small> · {goal.status}</small>}

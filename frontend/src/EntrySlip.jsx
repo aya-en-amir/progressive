@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from './api.js'
-import { parseISODate, toISODate, mondayOf, yearsLabel } from './chartData.js'
+import { BANDS, bandFor, parseISODate, toISODate, mondayOf, dueLabel } from './chartData.js'
 import GoalFields from './GoalFields.jsx'
 import { formFromRecord, payloadFromForm, sameRecord } from './slip.js'
 
@@ -14,6 +14,7 @@ export default function EntrySlip({ today = new Date(), onSaved }) {
   const [goals, setGoals] = useState(null)
   const [forms, setForms] = useState({}) // goal id -> form values
   const [baseline, setBaseline] = useState({}) // goal id -> saved record (or null)
+  const [open, setOpen] = useState({}) // goal id -> true when the progress editor is showing
   const [notes, setNotes] = useState('')
   const [savedNotes, setSavedNotes] = useState('')
   const [results, setResults] = useState({}) // goal id -> {state:'saved'|'failed', message}
@@ -33,14 +34,17 @@ export default function EntrySlip({ today = new Date(), onSaved }) {
         const active = all.filter((g) => g.status === 'active').sort((a, b) => a.id - b.id)
         const nextForms = {}
         const nextBase = {}
+        const nextOpen = {}
         for (const goal of active) {
           const form = formFromRecord(goal.type, entry.records?.[goal.id])
           nextForms[goal.id] = form
           nextBase[goal.id] = payloadFromForm(goal.type, form)
+          nextOpen[goal.id] = nextBase[goal.id] !== null // already logged this week -> start expanded
         }
         setGoals(active)
         setForms(nextForms)
         setBaseline(nextBase)
+        setOpen(nextOpen)
         setNotes(entry.general_notes ?? '')
         setSavedNotes(entry.general_notes ?? '')
       })
@@ -51,8 +55,9 @@ export default function EntrySlip({ today = new Date(), onSaved }) {
   }, [todayISO])
 
   const payloads = useMemo(
-    () => Object.fromEntries((goals ?? []).map((g) => [g.id, payloadFromForm(g.type, forms[g.id])])),
-    [goals, forms],
+    // A goal that is not expanded has no progress this week, whatever was typed before.
+    () => Object.fromEntries((goals ?? []).map((g) => [g.id, open[g.id] ? payloadFromForm(g.type, forms[g.id]) : null])),
+    [goals, forms, open],
   )
   const changed = (goal) => !sameRecord(payloads[goal.id], baseline[goal.id])
   const notesChanged = notes !== savedNotes
@@ -64,6 +69,14 @@ export default function EntrySlip({ today = new Date(), onSaved }) {
       return rest
     })
     setStatus(null)
+  }
+
+  const toggle = (goal) => {
+    const opening = !open[goal.id]
+    setOpen((o) => ({ ...o, [goal.id]: opening }))
+    // opening a daily habit records the week (all days empty until you tick some)
+    if (opening && goal.type === 'binary_habit') update(goal, { recorded: true })
+    else update(goal, {})
   }
 
   async function save() {
@@ -138,22 +151,42 @@ export default function EntrySlip({ today = new Date(), onSaved }) {
                 {inGroup.map((goal) => {
                   const form = forms[goal.id]
                   const result = results[goal.id]
+                  const band = bandFor(goal.end_year, today.getFullYear())
                   return (
                     <div
                       key={goal.id}
                       className={`slip-goal${result?.state === 'failed' ? ' failed' : ''}`}
                       data-testid={`goal-${goal.id}`}
+                      data-band={band}
+                      style={{ '--goal-band': `var(--band-${band})` }}
+                      title={BANDS[band].name}
                     >
                       <div className="slip-goal-head">
-                        <strong>{goal.name}</strong> <small>({yearsLabel(goal)})</small>
-                        {result?.state === 'saved' && <span className="saved"> ✓ Saved</span>}
-                        {!result && changed(goal) && <span className="edited"> · edited</span>}
+                        <span>
+                          <strong>{goal.name}</strong> <small>({dueLabel(goal)})</small>
+                          {result?.state === 'saved' && <span className="saved"> ✓ Saved</span>}
+                          {!result && changed(goal) && <span className="edited"> · edited</span>}
+                        </span>
+                        <button
+                          type="button"
+                          className="plus"
+                          aria-expanded={!!open[goal.id]}
+                          aria-label={open[goal.id] ? `Remove progress for ${goal.name}` : `Add progress for ${goal.name}`}
+                          onClick={() => toggle(goal)}
+                        >
+                          {open[goal.id] ? '−' : '+'}
+                        </button>
                       </div>
-                      <GoalFields
-                        goal={goal}
-                        form={form}
-                        update={(patch) => update(goal, patch)}
-                      />
+                      {open[goal.id] && (
+                        <div className="slip-fields">
+                          <GoalFields
+                            goal={goal}
+                            form={form}
+                            showClear={false}
+                            update={(patch) => update(goal, patch)}
+                          />
+                        </div>
+                      )}
                       {result?.state === 'failed' && (
                         <p role="alert" className="error">{result.message}</p>
                       )}

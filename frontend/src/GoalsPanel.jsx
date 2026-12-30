@@ -9,15 +9,26 @@ const TYPES = [
   { type: 'milestone', label: 'Milestone', plural: 'Milestones' },
 ]
 
+// Active goals first; paused, then completed ones sink to the end of their group.
+const STATUS_ORDER = { active: 0, paused: 1, completed: 2 }
+
 const isInt = (text) => text.trim() !== '' && Number.isInteger(Number(text))
 const isPositive = (text) => text.trim() !== '' && Number.isFinite(Number(text)) && Number(text) > 0
 
-// The new-goal form. Shows only the fields the chosen type uses.
-function AddGoalForm({ year, onAdded, onCancel }) {
-  const [type, setType] = useState('binary_habit')
-  const [f, setF] = useState({
-    name: '', start: String(year), end: String(year), days: '', streak: '', value: '', unit: '',
-  })
+// The goal form, for adding a goal or editing one (pass `goal`). Shows only the
+// fields the type uses. A goal's type is fixed once it exists.
+function GoalForm({ year, goal, onDone, onCancel }) {
+  const editing = !!goal
+  const [type, setType] = useState(goal?.type ?? 'binary_habit')
+  const [f, setF] = useState(() => ({
+    name: goal?.name ?? '',
+    start: String(goal?.start_year ?? year),
+    end: String(goal?.end_year ?? year),
+    days: String(goal?.target_days_per_week ?? ''),
+    streak: String(goal?.target_streak ?? ''),
+    value: String(goal?.target_value ?? ''),
+    unit: goal?.unit ?? '',
+  }))
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
   const set = (patch) => setF((old) => ({ ...old, ...patch }))
@@ -26,7 +37,8 @@ function AddGoalForm({ year, onAdded, onCancel }) {
     if (f.name.trim() === '') return 'Give the goal a name.'
     if (!isInt(f.start) || !isInt(f.end)) return 'Start and end year must be whole years.'
     if (Number(f.end) < Number(f.start)) return 'The end year cannot be before the start year.'
-    const body = { name: f.name.trim(), type, start_year: Number(f.start), end_year: Number(f.end) }
+    const body = { name: f.name.trim(), start_year: Number(f.start), end_year: Number(f.end) }
+    if (!editing) body.type = type
     if (type !== 'milestone') {
       if (!isInt(f.streak) || Number(f.streak) < 1) return 'Target streak must be a whole number of weeks, 1 or more.'
       body.target_streak = Number(f.streak)
@@ -51,8 +63,9 @@ function AddGoalForm({ year, onAdded, onCancel }) {
     setError(null)
     setBusy(true)
     try {
-      await api('/goals', { method: 'POST', body })
-      onAdded()
+      if (editing) await api(`/goals/${goal.id}`, { method: 'PATCH', body })
+      else await api('/goals', { method: 'POST', body })
+      onDone()
     } catch (err) {
       setError(friendly(err))
       setBusy(false)
@@ -60,20 +73,24 @@ function AddGoalForm({ year, onAdded, onCancel }) {
   }
 
   return (
-    <form className="goal-form" onSubmit={submit} aria-label="New goal" noValidate>
-      <div role="group" aria-label="Goal type" className="segmented">
-        {TYPES.map((t) => (
-          <button
-            key={t.type}
-            type="button"
-            aria-pressed={t.type === type}
-            className={t.type === type ? 'selected' : ''}
-            onClick={() => setType(t.type)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+    <form className="goal-form" onSubmit={submit} aria-label={editing ? `Edit ${goal.name}` : 'New goal'} noValidate>
+      {editing ? (
+        <p className="goal-form-type">{TYPES.find((t) => t.type === type).label} (the type can't be changed)</p>
+      ) : (
+        <div role="group" aria-label="Goal type" className="segmented">
+          {TYPES.map((t) => (
+            <button
+              key={t.type}
+              type="button"
+              aria-pressed={t.type === type}
+              className={t.type === type ? 'selected' : ''}
+              onClick={() => setType(t.type)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="goal-fields">
         <label className="wide">
           Name
@@ -114,7 +131,7 @@ function AddGoalForm({ year, onAdded, onCancel }) {
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="goal-form-buttons">
-        <button type="submit" disabled={busy}>{busy ? 'Adding…' : 'Add goal'}</button>
+        <button type="submit" disabled={busy}>{editing ? (busy ? 'Saving…' : 'Save changes') : busy ? 'Adding…' : 'Add goal'}</button>
         <button type="button" onClick={onCancel}>Cancel</button>
       </div>
     </form>
@@ -133,7 +150,8 @@ const STATUS_ACTIONS = {
   completed: [{ label: 'Reopen', status: 'active', aria: (n) => `Reopen ${n}` }],
 }
 
-function GoalRow({ goal, onChanged }) {
+function GoalRow({ goal, year, onChanged }) {
+  const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -149,6 +167,22 @@ function GoalRow({ goal, onChanged }) {
       setBusy(false)
       setConfirming(false)
     }
+  }
+
+  if (editing) {
+    return (
+      <li className="goal-item editing">
+        <GoalForm
+          year={year}
+          goal={goal}
+          onCancel={() => setEditing(false)}
+          onDone={() => {
+            setEditing(false)
+            onChanged()
+          }}
+        />
+      </li>
+    )
   }
 
   return (
@@ -180,6 +214,9 @@ function GoalRow({ goal, onChanged }) {
               {a.label}
             </button>
           ))}
+          <button type="button" disabled={busy} aria-label={`Edit ${goal.name}`} onClick={() => setEditing(true)}>
+            Edit
+          </button>
           <button type="button" className="danger" disabled={busy} aria-label={`Delete ${goal.name}`} onClick={() => setConfirming(true)}>
             Delete
           </button>
@@ -223,10 +260,10 @@ export default function GoalsPanel({ today = new Date(), refreshKey = 0, onChang
       </div>
 
       {adding && (
-        <AddGoalForm
+        <GoalForm
           year={today.getFullYear()}
           onCancel={() => setAdding(false)}
-          onAdded={() => {
+          onDone={() => {
             setAdding(false)
             changed()
           }}
@@ -239,14 +276,16 @@ export default function GoalsPanel({ today = new Date(), refreshKey = 0, onChang
 
       {goals &&
         TYPES.map(({ type, plural }) => {
-          const inGroup = goals.filter((g) => g.type === type)
+          const inGroup = goals
+            .filter((g) => g.type === type)
+            .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status])
           if (inGroup.length === 0) return null
           return (
             <div key={type} className="goal-group">
               <h3>{plural}</h3>
               <ul className="goal-list">
                 {inGroup.map((goal) => (
-                  <GoalRow key={goal.id} goal={goal} onChanged={changed} />
+                  <GoalRow key={goal.id} goal={goal} year={today.getFullYear()} onChanged={changed} />
                 ))}
               </ul>
             </div>

@@ -74,6 +74,9 @@ export function yearsLabel(goal) {
     : `${goal.start_year}–${goal.end_year}`
 }
 
+// Everywhere except the goal management panel only the completion year shows.
+export const dueLabel = (goal) => `${goal.end_year}`
+
 // --- scaling ----------------------------------------------------------------
 
 // Each goal is scaled to its own range: its lowest value in view becomes 0 and
@@ -131,7 +134,7 @@ export function buildChart({ goals, series, today, rangeKey, showPaused = false,
       status: goal.status,
       band,
       lineStyle: LINE_STYLES[perBand[band]++ % LINE_STYLES.length],
-      years: yearsLabel(goal),
+      years: dueLabel(goal),
       dataKey: `v${goal.id}`,
       rawKey: `raw${goal.id}`,
       pointCount: weeks.length,

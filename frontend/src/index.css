@@ -243,12 +243,13 @@ form { display: grid; gap: 1rem; }
 .slip .week-label { text-align: center; margin: 0.1rem 0 0.5rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; font-style: normal; }
 .slip fieldset { border: 0; margin: 0.4rem 0 0; padding: 0.4rem 0 0.2rem; min-width: 0; }
 .slip legend { font-family: var(--display); font-size: 1.25rem; font-style: italic; color: var(--muted); padding: 0; margin-bottom: 0.15rem; }
-.slip-goal { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem 0.75rem; align-items: baseline; padding: 0.55rem 0; border-bottom: 1px solid var(--border); }
-.slip-goal > * { grid-column: 1 / -1; }
-.slip-goal > .slip-goal-head { grid-column: 1; grid-row: 1; }
-.slip-goal > label.qty { grid-column: 2; grid-row: 1; justify-self: end; }
+.slip-goal { padding: 0.4rem 0 0.4rem 0.7rem; border-bottom: 1px solid var(--border); border-left: 3px solid var(--goal-band); }
+.slip-goal-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.slip-fields { display: grid; gap: 0.4rem; padding: 0.45rem 0 0.2rem; }
+.slip-fields > label.qty { justify-self: start; }
+.slip .plus { flex: none; width: 1.7rem; height: 1.7rem; padding: 0; line-height: 1; font-size: 1.1rem; }
 .slip-goal.failed { border-bottom: 2px solid var(--error); }
-.slip-goal-head strong { font-weight: 600; font-size: 0.92rem; }
+.slip-goal-head strong { font-weight: 400; font-size: 0.92rem; color: var(--goal-band); }
 .slip-goal .saved { color: var(--accent); font-size: 0.78rem; font-weight: 600; }
 .slip-goal .edited { color: var(--muted); font-size: 0.74rem; font-style: italic; }
 label.qty { display: flex; align-items: baseline; gap: 0.4rem; }
@@ -282,6 +283,9 @@ label.qty input { width: 5.2rem; text-align: right; font-size: 1rem; }
 .goal-item:last-child { border-bottom: 1px solid var(--border); }
 .goal-item-name { font-family: var(--display); font-size: 1.1rem; }
 .goal-item small { color: var(--muted); }
+.goal-item.editing { display: block; }
+.goal-item.editing .goal-form { margin: 0.3rem 0; }
+.goal-form-type { margin: 0; font-size: 0.85rem; font-style: italic; color: var(--muted); }
 .goal-item .error { flex-basis: 100%; margin: 0; }
 .goal-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; font-size: 0.82rem; }
 .goal-actions span { color: var(--muted); font-style: italic; }

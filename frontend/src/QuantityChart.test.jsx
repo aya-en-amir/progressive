@@ -98,7 +98,7 @@ describe('the key and the paused/completed toggle', () => {
     expect(within(key).getByText('Within 5 years')).toBeInTheDocument() // due 2030: 4 years out
     expect(within(key).getByText(/Steps/)).toBeInTheDocument()
     expect(within(key).getByText('(2026, steps)')).toBeInTheDocument()
-    expect(within(key).getByText('(2028–2030, minutes)')).toBeInTheDocument()
+    expect(within(key).getByText('(2030, minutes)')).toBeInTheDocument()
     expect(within(key).queryByText(/Water/)).not.toBeInTheDocument() // paused
     expect(within(key).queryByText(/Gym/)).not.toBeInTheDocument() // not a quantity goal
   })
@@ -141,6 +141,17 @@ describe('empty and error states', () => {
     serve({ chart: { goals: { 2: { weeks: [] }, 4: { weeks: [] }, 5: { weeks: [] } } } })
     render(<QuantityChart today={TODAY} />)
     expect(await screen.findByText('No records in this time range.')).toBeInTheDocument()
+  })
+
+  it('still draws an empty graph when there is nothing to plot', async () => {
+    serve({ chart: { goals: { 2: { weeks: [] }, 4: { weeks: [] }, 5: { weeks: [] } } } })
+    const { unmount } = render(<QuantityChart today={TODAY} />)
+    expect(await screen.findByRole('img', { name: /Empty graph/ })).toBeInTheDocument()
+    unmount()
+    serve({ goals: [] })
+    render(<QuantityChart today={TODAY} />)
+    expect(await screen.findByText(/No quantity goals yet/)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Empty graph/ })).toBeInTheDocument()
   })
 
   it('shows a load error', async () => {

@@ -15,6 +15,8 @@ import {
   groupByBand,
   RANGES,
   rangeStart,
+  parseISODate,
+  toISODate,
 } from './chartData.js'
 
 const bandColor = (band) => `var(--band-${band})`
@@ -126,6 +128,17 @@ export default function QuantityChart({ today = new Date(), refreshKey = 0 }) {
   const hiddenCount = quantityGoals.filter((g) => g.status !== 'active').length
   const loading = !error && (goals === null || series === null)
 
+  // With nothing to draw, still show an empty graph for the chosen range
+  // (a year back for "All"), so the space does not collapse to a sentence.
+  const blank = !error && !loading && chart.rows.length === 0
+  const startDate = parseISODate(rangeStart(today, rangeKey) ?? toISODate(new Date(today.getFullYear() - 1, today.getMonth(), today.getDate())))
+  const blankStart = startDate.getTime()
+  const blankEnd = today.getTime()
+  const blankTicks = [] // the first of each month inside the range
+  for (let d = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 1); d.getTime() <= blankEnd; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+    blankTicks.push(d.getTime())
+  }
+
   return (
     <section aria-labelledby="quantity-heading">
       <h2 id="quantity-heading">Progress</h2>
@@ -170,6 +183,28 @@ export default function QuantityChart({ today = new Date(), refreshKey = 0 }) {
       )}
       {!error && !loading && chart.lines.length > 0 && chart.rows.length === 0 && (
         <p>No records in this time range.</p>
+      )}
+
+      {blank && (
+        <div className="chart">
+          <div className="plot empty-plot" role="img" aria-label="Empty graph: nothing to show yet">
+            <ResponsiveContainer width="100%" height={360}>
+              <LineChart data={[]} margin={{ top: 10, right: 20, bottom: 5, left: 10 }}>
+                <CartesianGrid stroke="var(--border)" strokeDasharray="2 4" vertical={false} />
+                <XAxis
+                  dataKey="t"
+                  type="number"
+                  scale="time"
+                  domain={[blankStart, blankEnd]}
+                  ticks={blankTicks}
+                  tickFormatter={(ms) => new Date(ms).toLocaleDateString(undefined, { month: 'short', year: '2-digit' })}
+                  stroke="var(--muted)"
+                />
+                <YAxis hide domain={[-0.05, 1.05]} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       )}
 
       {!error && (chart.rows.length > 0 || chart.lines.length > 0) && (

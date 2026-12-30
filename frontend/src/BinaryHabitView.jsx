@@ -7,7 +7,7 @@ import {
   latestWeek,
   parseISODate,
   streakEndingAt,
-  yearsLabel,
+  dueLabel,
 } from './chartData.js'
 
 // One row per active binary (yes/no per day) goal, for the latest recorded week.
@@ -19,7 +19,7 @@ export function HabitRow({ goal, week, weeks, band }) {
   return (
     <li className="habit-row">
       <span className="habit-name">
-        {goal.name} <small>({yearsLabel(goal)})</small>
+        {goal.name} <small>({dueLabel(goal)})</small>
       </span>
       <span
         className="slots"

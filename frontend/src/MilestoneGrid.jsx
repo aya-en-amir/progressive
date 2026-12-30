@@ -11,7 +11,7 @@ import {
   RANGES,
   rangeStart,
   weekColumns,
-  yearsLabel,
+  dueLabel,
 } from './chartData.js'
 
 const dateLabel = (week) =>
@@ -142,7 +142,7 @@ export default function MilestoneGrid({ today = new Date(), refreshKey = 0 }) {
                     return (
                       <tr key={goal.id}>
                         <th scope="row" className="milestone-name">
-                          {goal.name} <small>({yearsLabel(goal)})</small>
+                          {goal.name} <small>({dueLabel(goal)})</small>
                           {goal.status !== 'active' && <small> · {goal.status}</small>}
                         </th>
                         {weeks.map((week) => {

@@ -4,7 +4,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 // The inputs for ONE goal's record, by goal type. Shared by the weekly entry
 // slip and the all-weeks grid editor. `update(patch)` merges new values.
-export default function GoalFields({ goal, form, update: change }) {
+export default function GoalFields({ goal, form, update: change, showClear = true }) {
   const type = goal.type
   return (
     <>
@@ -35,14 +35,14 @@ export default function GoalFields({ goal, form, update: change }) {
             value={form.note}
             onChange={(e) => change({ note: e.target.value })}
           />
-          <button
+          {showClear && <button
             type="button"
             className="clear"
             aria-label={`Clear ${goal.name}`}
             onClick={() => change(emptyForm(type))}
           >
             Clear
-          </button>
+          </button>}
         </>
       )}
       {type === 'quantity_habit' && (
